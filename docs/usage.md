@@ -106,13 +106,13 @@ Python runner step that stages the `structure` input and the pseudopotentials,
 writes `pw.in`, runs `pw.x`, and fails with the first diagnostic code when the
 calculation is not clean (`qe.input_invalid` when `pw.in` cannot be written
 from the job's inputs). Install it with `httk plugin install` of the
-repository, or use it directly with `--workflow-dir`:
+repository, or use it directly with `httk job new DIR`:
 
 ```console
-httk workspace settings set --key qe.command --value pw.x WORKSPACE
-httk job new --install --workflow qe.scf --input structure=POSCAR --file Si.upf=Si.upf \
+httk workspace set -w WORKSPACE qe.command=pw.x
+httk job new --install qe.scf --input structure=POSCAR --file Si.upf=Si.upf \
     --parameter 'pseudopotentials={"Si": "Si.upf"}'
-httk workflow run
+httk run
 httk collect --into results.sqlite
 ```
 
