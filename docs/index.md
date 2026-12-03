@@ -21,8 +21,12 @@ example workflow package `qe.scf`.
 ## Install
 
 ```console
-python -m pip install "httk-workflow-qe[atomistic]"
+python -m pip install "httk-workflow-qe[atomistic] @ git+https://github.com/httk/httk-workflow-qe"
 ```
+
+*httk-workflow-qe* is not on PyPI yet, so it is installed from its GitHub
+repository; the `httk2` metapackage has no extra for it (its only code
+extra is `httk2[vasp]`).
 
 ```{toctree}
 :maxdepth: 2

@@ -8,8 +8,12 @@ bridge.
 ## Install
 
 ```console
-python -m pip install "httk-workflow-qe[atomistic]"
+python -m pip install "httk-workflow-qe[atomistic] @ git+https://github.com/httk/httk-workflow-qe"
 ```
+
+*httk-workflow-qe* is not on PyPI yet, so it is installed from its GitHub
+repository; the `httk2` metapackage has no extra for it (its only code
+extra is `httk2[vasp]`).
 
 The distribution depends on *httk-core* and *httk-workflow*. Installing it
 registers the `qe` code through the `httk.registry.codes.qe` registration
@@ -109,6 +113,7 @@ from the job's inputs). Install it with `httk plugin install` of the
 repository, or use it directly with `httk job new DIR`:
 
 ```console
+httk plugin install git+https://github.com/httk/httk-workflow-qe
 httk workspace set -w WORKSPACE qe.command=pw.x
 httk job new --install qe.scf --input structure=POSCAR --file Si.upf=Si.upf \
     --parameter 'pseudopotentials={"Si": "Si.upf"}'
@@ -121,12 +126,18 @@ Its parameters are `pseudopotentials` (species name to file name), `ecutwfc`
 (default `pw.x`) and `qe.pseudo_dir` (default: the job's `files/`) say how to
 run `pw.x` and where the pseudopotential files are.
 
+A step whose manager was lost, for example one drained at the end of an
+allocation, is restarted: the package declares `[workflow.retry_policy]` with
+`retry_on = ["owner_lost"]` and at most three attempts per activation.
+
 ## Collecting
 
 {py:func}`~httk.codes.qe.collect.read_total_energy` reads the converged total
 energy of a `pw.out` as a {py:class}`httk.core.DataRecord` of the property
-`https://schemas.httk.org/defs/v0.1/properties/core/total_energy` in eV. It refuses a job whose last SCF did not converge (the parsed energy is
-then `None`) and a relaxation that stopped unconverged.
+`https://schemas.httk.org/defs/v0.1/properties/core/total_energy` in eV. It
+refuses an output without the `JOB DONE.` footer, one whose last SCF did not
+converge (the parsed energy is then `None`), and a relaxation that stopped
+unconverged.
 
 The `qe.scf` hook shows how a workflow's `collect.py` locates the file with
 `record.result_file` and returns the role mapping:
