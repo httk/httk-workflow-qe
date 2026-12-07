@@ -8,12 +8,14 @@ bridge.
 ## Install
 
 ```console
-python -m pip install "httk-workflow-qe[atomistic] @ git+https://github.com/httk/httk-workflow-qe"
+python -m pip install "httk-workflow-qe[atomistic]"
 ```
 
-*httk-workflow-qe* is not on PyPI yet, so it is installed from its GitHub
-repository; the `httk2` metapackage has no extra for it (its only code
-extra is `httk2[vasp]`).
+or, together with the rest of *httk₂*, through the metapackage's `qe` extra:
+
+```console
+python -m pip install "httk2[qe]"
+```
 
 The distribution depends on *httk-core* and *httk-workflow*. Installing it
 registers the `qe` code through the `httk.registry.codes.qe` registration
