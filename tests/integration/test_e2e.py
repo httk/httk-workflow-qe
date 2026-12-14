@@ -15,6 +15,7 @@ from typing import Any
 import pytest
 
 from conftest import DATA, REPO_ROOT, SILICON_POSCAR, pw_command, requires_pw
+from httk import store
 
 pytestmark = [requires_pw, pytest.mark.slow]
 
@@ -36,8 +37,6 @@ def installed_plugin(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]
 def test_qe_scf_runs_pw_x_and_collects_the_total_energy(
     tmp_path: Path, installed_plugin: None, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    pytest.importorskip("httk.atomistic")
-    store = pytest.importorskip("httk.store")
     from httk.core import DataRecord, Run
     from httk.core.cli import CLIContext
     from httk.workflow import TaskManager, Workspace

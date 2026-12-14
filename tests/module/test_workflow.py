@@ -2,13 +2,10 @@
 
 from pathlib import Path
 
-import pytest
-
 from conftest import DATA, REPO_ROOT, SILICON_POSCAR
 
 
 def test_an_invalid_input_fails_the_job_as_qe_input_invalid(tmp_path: Path) -> None:
-    pytest.importorskip("httk.atomistic")
     from httk.workflow import TaskManager, Workspace
     from httk.workflow.collecting import job_records
     from httk.workflow.scaffold import new_job

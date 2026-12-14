@@ -11,8 +11,6 @@ import pytest
 from conftest import DATA, SILICON_POSCAR, pw_command, requires_pw
 from httk.codes.qe import parse_pw_output, write_pw_input
 
-pytest.importorskip("httk.atomistic")
-
 
 def _write(tmp_path: Path, **extra: object) -> str:
     (tmp_path / "POSCAR").write_text(SILICON_POSCAR, encoding="utf-8")

@@ -12,12 +12,13 @@ from pathlib import Path
 
 import pytest
 
+import httk.codes.qe
 from conftest import DATA, SILICON_POSCAR
 
 
 def _bridge(cwd: Path, *arguments: str) -> "subprocess.CompletedProcess[str]":
     environment = {name: value for name, value in os.environ.items() if not name.startswith("HTTK_WORKFLOW_")}
-    environment["PYTHONPATH"] = str(Path(__file__).parents[1] / "src")
+    environment["PYTHONPATH"] = str(Path(httk.codes.qe.__file__).resolve().parents[3])
     return subprocess.run(
         [sys.executable, "-m", "httk.workflow._shell_bridge", *arguments],
         cwd=cwd,
@@ -50,7 +51,6 @@ def test_diagnose_prints_codes_and_json(tmp_path: Path) -> None:
 
 
 def test_write_input_then_run_with_a_replayed_pw_x(tmp_path: Path) -> None:
-    pytest.importorskip("httk.atomistic")
     (tmp_path / "POSCAR").write_text(SILICON_POSCAR, encoding="utf-8")
     options = {"structure": "POSCAR", "pseudopotentials": {"Si": "Si.upf"}, "ecutwfc": 12, "kpoints": [2, 2, 2]}
     (tmp_path / "options.json").write_text(json.dumps(options), encoding="utf-8")
@@ -69,7 +69,7 @@ def test_the_bash_api_forwards_to_the_bridge(tmp_path: Path) -> None:
     qe_api = files("httk.codes.qe").joinpath("httk-qe.sh")
     script = f'source "{workflow_api}"; source "{qe_api}"; httk_qe_energy --output "{DATA / "si.out"}" --unit ry'
     environment = {name: value for name, value in os.environ.items() if not name.startswith("HTTK_WORKFLOW_")}
-    environment["PYTHONPATH"] = str(Path(__file__).parents[1] / "src")
+    environment["PYTHONPATH"] = str(Path(httk.codes.qe.__file__).resolve().parents[3])
     environment["HTTK_WORKFLOW_PYTHON"] = sys.executable
     result = subprocess.run(
         ["bash", "-c", script], cwd=tmp_path, env=environment, text=True, capture_output=True, check=False
@@ -85,7 +85,7 @@ def test_no_launch_runs_the_command_as_given(tmp_path: Path) -> None:
     # _bridge strips HTTK_WORKFLOW_*; call the bridge directly with a launch prefix set.
     environment = {
         **os.environ,
-        "PYTHONPATH": str(Path(__file__).parents[1] / "src"),
+        "PYTHONPATH": str(Path(httk.codes.qe.__file__).resolve().parents[3]),
         "HTTK_WORKFLOW_LAUNCH": "env A=b",
     }
     command = [sys.executable, "-m", "httk.workflow._shell_bridge", "qe-run"]
